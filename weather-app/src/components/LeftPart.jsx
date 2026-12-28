@@ -45,7 +45,7 @@ function LeftPart({
           {weather && (
             <div>
               <p>Feels Like</p>
-              <h3>{iscelsius ? `${weather.current.temperature_2m}°C` : `${((weather.current.temperature_2m * 9) / 5 + 32).toFixed(1)}°F`}</h3>
+              <h3>{iscelsius ? `${weather.current.apparent_temperature}°C` : `${((weather.current.apparent_temperature * 9) / 5 + 32).toFixed(1)}°F`}</h3>
             </div>
           )}
         </div>
@@ -53,7 +53,7 @@ function LeftPart({
           {weather && (
             <div>
               <p>Humidity</p>
-              <h3>{weather.hourly.relative_humidity_2m[0]}%</h3>
+              <h3>{weather.current.relative_humidity_2m}%</h3>
             </div>
           )}
         </div>
@@ -61,7 +61,7 @@ function LeftPart({
           {weather && (
             <div>
               <p>Wind</p>
-              <h3>{iskmperhour ? `${weather.current.wind_speed_10m}km/h` : `${((weather.current.wind_speed_10m) / 1.6).toFixed(1)}mph`}</h3>
+              <h3>{iskmperhour ? `${weather.current.wind_speed_10m}km/h` : `${((weather.current.wind_speed_10m) / 1.609).toFixed(1)}mph`}</h3>
             </div>
           )}
         </div>
@@ -69,7 +69,7 @@ function LeftPart({
           {weather && (
             <div>
               <p>Precipitation</p>
-              <h3>{ismm ? `${weather.daily.precipitation_sum[0]}mm` : `${((weather.daily.precipitation_sum[0]) / 25).toFixed(1)}in`}</h3>
+              <h3>{ismm ? `${weather.daily.precipitation_sum[0]}mm` : `${((weather.daily.precipitation_sum[0]) / 25.4).toFixed(1)}in`}</h3>
             </div>
           )}
         </div>

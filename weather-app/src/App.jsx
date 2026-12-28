@@ -2,6 +2,7 @@ import { useState,useEffect} from 'react'
 import Search from './components/Search'
 import LeftPart from './components/LeftPart'
 import Hourly from './components/Hourly'
+import { fetchWeather, WeatherError } from './utils/fetchWeather'
 import logo from './images/logo.svg'
 import search from './images/icon-search.svg'
 import background from './images/bg-today-large.svg'
@@ -11,7 +12,10 @@ import './App.css'
 
 function App() {
   const [isVisible,setIsVisible]=useState(false);
-    const [city,setCity]=useState("Poznan");
+    /* A new object starts a new request, even for the same city (used by "Try again") */
+    const [request,setRequest]=useState({city:"Poznan"});
+    const [city,setCity]=useState("");
+    const [error,setError]=useState("");
     const [typingCity,setTypingCity]=useState("");
     const [weather,setWeather]=useState(null);
     const[iscelsius,setIscelsius]=useState(true);
@@ -20,40 +24,33 @@ function App() {
  
 /* Get api*/
   useEffect(()=>{
-    if(!city)return;
-    const getData=async()=>{
-      try {
-        const geoUrl=`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&format=json`;
-      const geo= await fetch(geoUrl).then(r=>r.json());
-           if (!geo.results || geo.results.length === 0) {
-          alert("City not found");
-          return;
-        }
-     
-        const{latitude,longitude}=geo.results[0];
-const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}
-&current=temperature_2m,wind_speed_10m,weathercode
-&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,weathercode
-&daily=weathercode,precipitation_sum
-&timezone=auto`;
-
-      const data=await fetch(url).then(r=>r.json());
-       setWeather(data);
-       } catch (error) {
-        
-      }
-     
-    };
-    getData();
-    
-  },[city])
+    /* If the user searches again before the answer comes, the old answer is ignored */
+    let ignore=false;
+    fetchWeather(request.city)
+      .then((result)=>{
+        if(ignore)return;
+        setCity(result.city);
+        setWeather(result.weather);
+        setError("");
+      })
+      .catch((err)=>{
+        if(ignore)return;
+        setError(err instanceof WeatherError ? err.message : "Something went wrong. Please try again.");
+      });
+    return ()=>{ignore=true};
+  },[request])
   /* Function*/
     const toggleUnitsDropdown = () => {
     setIsVisible(prev => !prev);
   };
-    if (!weather) {
-  return <p>Loading...</p>;
-}
+    const loadCity = (name) => {
+    setError("");
+    setRequest({city:name});
+  };
+    const searchCity = () => {
+    const name = typingCity.trim();
+    if (name) loadCity(name);
+  };
   return(
     
     <div className='app-wrapper'>
@@ -88,9 +85,17 @@ const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitu
       <Search
       typingCity={typingCity}
   setTypingCity={setTypingCity}
-  onSearch={() => setCity(typingCity)}
+  onSearch={searchCity}
   searchIcon={search}
       />
+      {error && (
+        <div id="error-box" role="alert">
+          <p>{error}</p>
+          <button id="btn-retry" onClick={()=>loadCity(request.city)}>Try again</button>
+        </div>
+      )}
+      {!weather && !error && <p id="loading" role="status">Loading weather...</p>}
+      {weather && (
       <div id="main-container">
         {/* Today card + daily + conditions */}
     <LeftPart
@@ -109,6 +114,7 @@ const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitu
       />
     </div>
     </div>
+      )}
 </div>
   )
 }

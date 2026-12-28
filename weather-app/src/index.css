@@ -40,7 +40,6 @@ body {
 
 #weather-logo {
   width: 250px;
-  margin-left: -250px;
 }
 
 /*  UNITS  */
@@ -54,7 +53,6 @@ body {
   padding: 10px 14px;
   border-radius: 10px;
   cursor: pointer;
-  margin-right: -250px;
 }
 
 #img-units,
@@ -143,6 +141,32 @@ h1 {
   cursor: pointer;
 }
 
+/*  MESSAGES  */
+
+#loading {
+  text-align: center;
+  color: var(--muted);
+}
+
+#error-box {
+  align-self: center;
+  max-width: 520px;
+  margin: 0 20px 30px;
+  padding: 20px 24px;
+  background: var(--card);
+  border-radius: 16px;
+  text-align: center;
+}
+
+#btn-retry {
+  margin-top: 14px;
+  padding: 10px 24px;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
 /*  MAIN  */
 
 #main-container {
@@ -154,6 +178,7 @@ h1 {
 
 #left-part {
   flex: 1.6; 
+  min-width: 0;
   position: relative;
   height: auto; 
   display: flex;
@@ -162,7 +187,7 @@ h1 {
 
 #right-part {
   flex: 1;
-  min-width: 360px;
+  min-width: 280px;
   display: flex;
   flex-direction: column;
 }
@@ -433,5 +458,40 @@ h4 {
     width: 100%;
     max-height: 500px; 
     overflow-y: auto; 
+  }
+}
+
+@media (max-width: 850px) {
+  #root {
+    padding: 16px 0;
+  }
+  #search-holder {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  #background-img {
+    min-height: 190px;
+  }
+  #city-date-holder {
+    top: 24px;
+    left: 0;
+    width: 100%;
+    height: auto;
+  }
+  #degrees-img-holder {
+    top: 90px;
+    right: 0;
+    width: 100%;
+    height: 70px;
+    justify-content: center;
+  }
+  #conditions-holder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .condition {
+    padding: 16px 8px;
+  }
+  .condition h3 {
+    font-size: 24px;
   }
 }
