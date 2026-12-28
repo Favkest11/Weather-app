@@ -4,9 +4,10 @@ export class WeatherError extends Error {}
 async function getJson(url) {
   let response;
   try {
-    response = await fetch(url);
+    // without a time limit a stuck request would show "Loading" forever
+    response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   } catch {
-    throw new WeatherError("No connection to the weather service. Check your internet and try again.");
+    throw new WeatherError("The weather service did not respond. Check your internet and try again.");
   }
   // fetch() does not fail on 4xx/5xx answers, so the status has to be checked
   if (response.status === 429) {
